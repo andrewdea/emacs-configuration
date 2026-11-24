@@ -3816,7 +3816,8 @@ epub."
   ;; itself uses `re-search-forward' internally
   (beginning-of-buffer)
   (let ((points (cl-loop
-                 while (re-search-forward ".*\.html" nil 'noerror)
+                 while (re-search-forward ".*\\.html" nil 'noerror)
+                 ;; do (message "looking at: %s" (thing-at-point 'line))
                  collect (point))))
     (when
         (y-or-n-p (format "Found %s html files inside %s; convert?"
