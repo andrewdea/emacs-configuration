@@ -3857,7 +3857,7 @@ No marked directories; use instead the latest directory added to Calibre?")
           (delete-dups
            (cl-loop for dir in selected-dirs
                     append (directory-files-recursively dir
-                                                        ".*\.epub")))))
+                                                        ".*\\.epub")))))
     (if (not epub-files)
         (message "No epub files found in selected directories")
       (when
