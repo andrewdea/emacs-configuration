@@ -3841,6 +3841,8 @@ within the selected directories.
 Assumes we're in a `dired' buffer with marked directories; otherwise
   we select the latest modified directory in `calibre-library-path'
   and ask the user for confirmation."
+  ;; TODO look into using a progress reporter here
+  ;; https://www.gnu.org/software/emacs/manual/html_node/elisp/Progress.html
   (interactive)
   (let* ((selected-dirs (or
                          (dired-get-marked-files)
@@ -3856,13 +3858,15 @@ No marked directories; use instead the latest directory added to Calibre?")
            (cl-loop for dir in selected-dirs
                     append (directory-files-recursively dir
                                                         ".*\.epub")))))
-    (when
-        (y-or-n-p
-         (format "Normalize these epub-files: \n%s" (string-join epub-files "\n\n")))
-      (cl-loop for file in epub-files
-               do (progn
-                    (message "file: %s" file)
-                    (epub-normalize-all-internal-html file))))))
+    (if (not epub-files)
+        (message "No epub files found in selected directories")
+      (when
+          (y-or-n-p
+           (format "Normalize these epub-files: \n%s" (string-join epub-files "\n\n")))
+        (cl-loop for file in epub-files
+                 do (progn
+                      (message "file: %s" file)
+                      (epub-normalize-all-internal-html file)))))))
 
 ;;;; GAMES
 ;;;;; tetris
