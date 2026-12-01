@@ -3782,10 +3782,22 @@ then activate it with `pdf-annot-activate-annotation' to start writing"
   (save-excursion
     (beginning-of-buffer)
     ;; NOTE: use "\\(.\\|\n\\)" for 'any character including newline'
-    (let ((head (when
-                    (re-search-forward "<head>\\(.\\|\n\\)*</head>" nil 'noerror)
-                  (replace-match "")
-                  t))
+    (let ((head
+           ;; NOTE sometimes this `re-search-forward' results in
+           ;; "Stack overflow in regexp matcher"
+           ;; TODO possible way to avoid this:
+           ;; 1. re-search-forward "<head>"
+           ;; 2. beginning-of-line and set-mark
+           ;; 3. `forward-sexp' (or re-search-forward "</head>"?)
+           ;; 4. delete-region
+           ;;
+           ;; on the other hand, some times a stack overflow in regex
+           ;; is a warning that some things may be amiss in the
+           ;; formatting, so a manual check may be beneficial
+           (when
+               (re-search-forward "<head>\\(.\\|\n\\)*</head>" nil 'noerror)
+             (replace-match "")
+             t))
           (align-div
            (when (re-search-forward
                   "<div class=\".*\" style=\"text-align:center\">" nil 'noerror)
@@ -3863,10 +3875,10 @@ No marked directories; use instead the latest directory added to Calibre?")
       (when
           (y-or-n-p
            (format "Normalize these epub-files: \n%s" (string-join epub-files "\n\n")))
-        (cl-loop for file in epub-files
-                 do (progn
-                      (message "file: %s" file)
-                      (epub-normalize-all-internal-html file)))))))
+        (dolist-with-progress-reporter
+            (file epub-files)
+            "normalizing epub files"
+          (epub-normalize-all-internal-html file))))))
 
 ;;;; GAMES
 ;;;;; tetris
