@@ -1235,7 +1235,8 @@ An element is assumed to be a list whose car is the intended name for
   '(languages "~/org/language_learning.org")
   '(shows "~/org/shows_to_look_into.org")
   '(jobs "~/org/jobs.org")
-  '(pale-fire "~/org-roam/pale_fire.org")))
+  '(pale-fire "~/org-roam/pale_fire.org")
+  '(math "~/org/interactive_math_project.org")))
 
 ;; for directory shortcuts, I like a way to quickly select the desired
 ;; file, via `ido-find-file-in-dir'
@@ -1752,6 +1753,10 @@ Print a message to alert of the capitalization"
   :bind (:map flyspell-mode-map
 	      ("<mouse-3>" . flyspell-correct-word)
 	      ("C-c f" . flyspell-correct-word-before-point)))
+;; NOTE the dictionary is stored in its default location:
+;; ~/.ispell_english
+;; to use multiple languages, look into:
+;; https://www.gnu.org/software/emacs/manual/html_node/emacs/Spelling.html
 
 ;;;;; search
 
