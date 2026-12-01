@@ -864,13 +864,15 @@ Meant to override `org-journal--list-files', which misses symlinks
 This is useful when transferring entries created via beorg (usually at
   the bottom of the file)."
     (interactive "P")
+    (org-fold-show-subtree)
     (if-let*
         ((time (when (or (org-at-timestamp-p 'lax)
 	                 (re-search-forward org-ts-regexp nil 'noerror))
                  (org-time-string-to-time (match-string 1))))
          (checked (or (not confirm)
                       (y-or-n-p
-                       (format "move entry to %s?"
+                       (format "move entry '%s' to %s?"
+                               (org-headline-text)
                                (format-time-string "%Y-%m-%d" time))))))
         (progn
           (org-cut-subtree)
@@ -881,17 +883,26 @@ This is useful when transferring entries created via beorg (usually at
                             (current-kill 0))))
       (warn "no timestamp found")))
 
-  (defun journal-move-all (&optional no-confirm)
-    "Move all entries at the end of the journal buffer to their proper
-spot."
-    (interactive "P")
-    (cl-loop while (progn
-                     (widen)
-                     (end-of-buffer)
-                     (org-previous-visible-heading 1)
-                     (org-fold-show-subtree)
-                     t)
-             do (journal-move-to-proper-spot (not no-confirm))))
+  ;; NOTE: November 18, 2026, 04:11PM (EST)
+  ;; this may need some work
+  (defun journal-move-region ()
+    (interactive)
+    (let ((total-headings
+           (+ 1
+              (save-excursion
+                (progn
+                  (goto-char (region-beginning))
+                  (cl-loop
+                   while (not (= (org-next-visible-heading 1) (point-max)))
+                   count 1))))))
+      (deactivate-mark)
+      (cl-loop repeat total-headings
+               do
+               (end-of-buffer)
+               (org-previous-visible-heading 1)
+               (org-fold-show-subtree)
+               (journal-move-to-proper-spot 'confirm)
+               (widen))))
 
   :custom
   (org-journal-dir "~/org/journal/")
