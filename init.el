@@ -3331,6 +3331,10 @@ SETUP-FUNCS is a list of functions to run when setting up the shell."
 
 (setq source-directory "~/Emacs-Build/emacs")
 
+;;;;; Common Lisp
+(load (expand-file-name "~/.quicklisp/slime-helper.el"))
+(setq inferior-lisp-program "sbcl")
+
 ;;;;; templates
 (auto-insert-mode t)
 (setq auto-insert-directory "~/.emacs.d/templates")
