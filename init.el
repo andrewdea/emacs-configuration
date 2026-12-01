@@ -3756,31 +3756,31 @@ temporarily hiding outputs"
 ;; TODO Wed Oct 22 10:56:35 EDT 2025
 ;; issue with the libraries needed by pdf-tools,
 ;; haven't been able to figure out the exact problem
-(use-package pdf-tools
-  :init
-  ;; install pdf-tools at the first call to doc-view-mode
-  (advice-add 'doc-view-mode :after #'pdf-tools-install)
-  :custom
-  (pdf-annot-minor-mode-map-prefix (kbd "C-a"))
-  :config
-  (defun pdf-annot-write-highlight-annotation (list-of-edges)
-    "Create an annotation with `pdf-annot-add-highlight-markup-annotation',
-then activate it with `pdf-annot-activate-annotation' to start writing"
-    (interactive (list (pdf-view-active-region t)))
-    (pdf-annot-activate-annotation (pdf-annot-add-highlight-markup-annotation
-				    list-of-edges)))
+;; (use-package pdf-tools
+;;   :init
+;;   ;; install pdf-tools at the first call to doc-view-mode
+;;   (advice-add 'doc-view-mode :after #'pdf-tools-install)
+;;   :custom
+;;   (pdf-annot-minor-mode-map-prefix (kbd "C-a"))
+;;   :config
+;;   (defun pdf-annot-write-highlight-annotation (list-of-edges)
+;;     "Create an annotation with `pdf-annot-add-highlight-markup-annotation',
+;; then activate it with `pdf-annot-activate-annotation' to start writing"
+;;     (interactive (list (pdf-view-active-region t)))
+;;     (pdf-annot-activate-annotation (pdf-annot-add-highlight-markup-annotation
+;; 				    list-of-edges)))
 
-  :bind
-  (:map pdf-view-mode-map
-	("M-w" . pdf-view-kill-ring-save)
-	("C-w" . pdf-view-kill-ring-save)
-	("s-c" . pdf-view-kill-ring-save)
-	;; "b" was originally mapped to `image-previous-frame',
-	;; which in this mode usually just does: (message "No image animation.")
-	("b" . pdf-history-backward)
-	;; "f" was originally mapped to `pdf-links-isearch-link', whose
-	;; behavior/purpose is unclear to me
-	("f" . pdf-history-forward)))
+;;   :bind
+;;   (:map pdf-view-mode-map
+;; 	("M-w" . pdf-view-kill-ring-save)
+;; 	("C-w" . pdf-view-kill-ring-save)
+;; 	("s-c" . pdf-view-kill-ring-save)
+;; 	;; "b" was originally mapped to `image-previous-frame',
+;; 	;; which in this mode usually just does: (message "No image animation.")
+;; 	("b" . pdf-history-backward)
+;; 	;; "f" was originally mapped to `pdf-links-isearch-link', whose
+;; 	;; behavior/purpose is unclear to me
+;; 	("f" . pdf-history-forward)))
 
 ;; TODO there should be a way to easily export all annotations into an org/md
 ;; file.
