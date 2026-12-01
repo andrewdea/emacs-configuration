@@ -408,6 +408,32 @@
   ;; This function should maybe be bound to a more ergonomic shortcut
   ;; currently it's "C-c C-x C-b".
 
+  ;; animation of inline images!
+  ;; This leverages `image-toggle-animation', which uses
+  ;; `image-get-display-property' to find the image and then calls
+  ;; `image-animate' on it.
+  ;; move the point to the image, then call `image-toggle-animation'
+  ;; TODO:
+  ;; 1. default to animated images so that they animate as soon as
+  ;; they're displayed?
+  ;; 2. start and stop animation with hover or click
+  ;; 3. ability to toggle animation on a whole region/subtree/buffer
+  (defun overlay-get-image-here ()
+    "Return the overlay at point with display property.
+This can be used as :after-until advice to
+`image-get-display-property' so that it finds overlays."
+    (when-let ((this-overlay (car (overlays-at (point)))))
+      (overlay-get this-overlay 'display)))
+
+  (advice-add 'image-get-display-property :after-until
+              #'overlay-get-image-here)
+
+  (setq image-animate-loop t)
+
+  ;; NOTE that the canvas API in Emacs 32 may be able to provide
+  ;; better performance for animation
+
+  ;;
   ;; track progress
   (setq org-todo-keywords
         '((sequence "TODO" "PROG" "|" "DONE")
