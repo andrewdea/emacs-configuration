@@ -414,24 +414,22 @@
   ;; `image-animate' on it.
   ;; move the point to the image, then call `image-toggle-animation'
   ;; TODO:
-  ;; 1. default to animated images so that they animate as soon as
-  ;; they're displayed?
-  ;; 2. start and stop animation with hover or click
-  ;; 3. ability to toggle animation on a whole region/subtree/buffer
+  ;; ability to toggle animation on a whole region/subtree/buffer
   (defun overlay-get-image-here ()
     "Return the overlay at point with display property.
 This can be used as :after-until advice to
 `image-get-display-property' so that it finds overlays."
-    (when-let ((this-overlay (car (overlays-at (point)))))
+    (when-let ((this-overlay
+                ;; NOTE: not sure what determines the order in which
+                ;; `overlays-at' returns the overlays, but it seems
+                ;; getting the last one works. I used to get the first
+                ;; one and that didn't work in cases where there are
+                ;; multiple images in the buffer
+                (car (last (overlays-at (point) 'sorted)))))
       (overlay-get this-overlay 'display)))
 
   (advice-add 'image-get-display-property :after-until
               #'overlay-get-image-here)
-
-  (setq image-animate-loop t)
-
-  ;; NOTE that the canvas API in Emacs 32 may be able to provide
-  ;; better performance for animation
 
   ;;
   ;; track progress
@@ -971,6 +969,24 @@ With prefix arg, also create a corresponding `org-roam' node"
     (left-char)
     (insert (format "\n - [[id:%s][org-roam node]]" id))
     (switch-to-buffer node-buffer)))
+
+;;;;; images & animation
+(use-package image
+  :load-path lisp-directory
+  :config
+  (setq image-animate-loop t)
+  (defun image-animate-if-possible ()
+    "If image is multi-frame, call `image-animate' on it"
+    (when-let* ((image (image-get-display-property))
+                (animatable (image-multi-frame-p image)))
+      (image-animate image 0 image-animate-loop)))
+  :hook
+  (image-mode . image-animate-if-possible)
+  :bind
+  (:map image-map
+        ("<mouse-1>" . image-toggle-animation)))
+;; NOTE that the canvas API in Emacs 32 may be able to provide
+;; better performance for animation
 
 ;;;; MARKDOWN mode
 (use-package markdown-mode
