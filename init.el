@@ -3950,29 +3950,45 @@ Assumes we're in a `dired' buffer with marked directories; otherwise
   ;; TODO look into using a progress reporter here
   ;; https://www.gnu.org/software/emacs/manual/html_node/elisp/Progress.html
   (interactive)
-  (let* ((selected-dirs (or
-                         (dired-get-marked-files)
-                         (when (y-or-n-p
-                                "\
-No marked directories; use instead the latest directory added to Calibre?")
-                           (list (latest-file calibre-library-path)))))
-         (_ (message "selected-dirs: %s" selected-dirs))
+  (let* ((selected (or
+                    (dired-get-marked-files)
+                    (when (y-or-n-p
+                           "\
+No files/dirs marked: use instead the latest directory added to Calibre?")
+                      (list (latest-file calibre-library-path)))))
+         (_ (message "selected: %s" selected))
          (epub-files
           ;; sanity check: delete duplicates (in case eg we selected a
           ;; directory and its parent by mistake)
           (delete-dups
-           (cl-loop for dir in selected-dirs
-                    append (directory-files-recursively dir
-                                                        ".*\\.epub")))))
+           (cl-loop for dir-or-file in selected
+                    if (file-directory-p dir-or-file)
+                    append (directory-files-recursively dir-or-file
+                                                        ".*\\.epub")
+                    else
+                    collect dir-or-file))))
     (if (not epub-files)
         (message "No epub files found in selected directories")
       (when
           (y-or-n-p
-           (format "Normalize these epub-files: \n%s" (string-join epub-files "\n\n")))
+           (format "Normalize these epub-files: \n%s" (string-join
+                                                       epub-files "\n\n")))
+        ;; NOTE ideally, I would show the progress report here and the
+        ;; specific books I'm working on, and make the internal
+        ;; functions quite so they don't overwrite the important info
+        ;; in the minibuffer
         (dolist-with-progress-reporter
             (file epub-files)
             "normalizing epub files"
           (epub-normalize-all-internal-html file))))))
+
+;; NOTE that it should be fairly easy to convert to epub from the
+;; command-line: see
+;; https://manual.calibre-ebook.com/generated/en/cli-index.html
+;; however, after converting I often need to cleanup the resulting
+;; epub; remove unwanted parts etc, in ways that are hard to automate.
+;; So at least for now I think it makes sense to keep the first convert/edit
+;; steps within Calibre
 
 ;;;; GAMES
 ;;;;; tetris
