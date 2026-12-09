@@ -2190,9 +2190,30 @@ Basically just a nice wrapper around `treemacs-add-project-to-workspace', making
 (use-package ido
   :init
   (ido-mode 1)
+  :custom
+  (ido-enable-flex-matching t)
+  (confirm-nonexistent-file-or-buffer nil)
+  (ido-auto-merge-work-directories-length -1)
   :config
-  (setq ido-everywhere t)
-  (setq ido-enable-flex-matching t))
+  (ido-everywhere 1))
+
+;; (use-package ido-completing-read+
+;;   :init
+;;   (ido-ubiquitous-mode 1)
+;;   :config
+;;   ;; these don't work; I had to use the replace-glyphs function to fix these issues
+;;   (add-to-list 'ido-cr+-disable-list "read-from-kill-ring.*")
+;;   (add-to-list 'ido-cr+-disable-list 'read-from-kill-ring)
+
+;;   (defun replace-glyphs (arg)
+;;     ;; (message "\narg before:\n %S" arg)
+;;     (remove-text-properties 0 (length arg) '(display nil) arg)
+;;     ;; (message "\narg after:\n %S" arg)
+;;     arg)
+
+;;   ;; TODO if this is applied every time we read from the kill-ring, might it not
+;;   ;; be better to apply it upstream, when we add things to the kill-ring?
+;;   (advice-add 'read-from-kill-ring :filter-return #'replace-glyphs))
 
 ;;;;; prog-mode
 (use-package prog-setup
