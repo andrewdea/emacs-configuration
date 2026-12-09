@@ -584,6 +584,45 @@ else `org-next-visible-heading'"
 	(org-forward-element)
       (org-next-visible-heading 1)))
 
+  ;; WIP: limiting the amount of 'state change' log lines for a
+  ;; headline.
+  ;; appears to be working as of December 09, 2026, 02:13PM (EST)
+  (defcustom my/org-max-log-lines 3
+    "Maximum amount of 'state change' log lines.
+Used by `my/org-limit-log-lines' to delete older log lines."
+    :group 'org
+    :type 'integer)
+
+  (defvar my/org-log-line-rgx "^- State \".*\"\s*from \".*\"\s*\\[.*\\]"
+    "Regex for 'state change' log lines in TODO headings.")
+
+  (defun my/org-limit-log-lines (plist)
+    ;; (message "From: `my/org-limit-log-lines'; At line number: 652;")
+    ;; (message "(point): %s" (point))
+    (goto-char (plist-get plist :position))
+    (while (save-excursion
+             ;; (message "(org-element-end
+             ;;    (org-element-at-point-no-context)): %s" (org-element-end
+             ;;                                             (org-element-at-point-no-context)))
+             (when (re-search-forward my/org-log-line-rgx
+                                      ;; BOUND:
+                                      ;; (NOTE this must be re-computed
+                                      ;; each time because killing lines
+                                      ;; makes it move closer)
+                                      (org-element-end
+                                       (org-element-at-point-no-context))
+                                      'noerror
+                                      ;; COUNT:
+                                      my/org-max-log-lines)
+               ;; (message "(point): %s" (point))
+               ;; (message "(thing-at-point 'line): %s" (thing-at-point
+               ;;                                        'line))
+               (my-kill-whole-line 0)
+               t
+               ))))
+
+  (add-hook 'org-trigger-hook #'my/org-limit-log-lines)
+
   ;; a special font for quick jotted down notes
   ;; the idea is to mark some writing as
   ;; 'cursive/throw-away manuscripted annotations' and differentiate it
