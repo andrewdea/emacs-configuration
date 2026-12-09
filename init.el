@@ -442,7 +442,8 @@ This can be used as :after-until advice to
         (quote (("PROG" :foreground "light blue" :weight bold))))
 
   ;; this is a nice feature
-  ;; but it can slow emacs down with certain optimized JIT-lock settings
+  ;; but be careful: I've heard it can slow emacs down with certain
+  ;; optimized JIT-lock settings
   (setq org-hide-emphasis-markers t)
 
   ;; better bullet-points
@@ -466,9 +467,6 @@ This can be used as :after-until advice to
                            "~/org/saved_links.org"
                            "~/org/journal/current_journal_file.org"))
 
-  ;; TODO `org-open-at-point' should be able to use search options
-  ;; (see here: https://orgmode.org/manual/Search-Options.html)
-  ;; but I'm having trouble setting that up
   (defun org-headline-text ()
     "Return the text of the current headline.
 Return nil if not applicable."
