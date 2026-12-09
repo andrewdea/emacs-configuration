@@ -1239,7 +1239,8 @@ An element is assumed to be a list whose car is the intended name for
   '(early-init early-init-file)
   '(zshrc "~/.zshrc")
   '(forg "~/org")
-  '(beorg "~/Library/Mobile Documents/iCloud~com~appsonthemove~beorg/Documents/org/")
+  '(beorg
+    "~/Library/Mobile Documents/iCloud~com~appsonthemove~beorg/Documents/org/")
   '(todo "~/org/TODO.org")
   '(todo-emacs "~/org/Emacs.org")
   '(tobuy "~/org/ToBuy.org")
@@ -1261,7 +1262,8 @@ An element is assumed to be a list whose car is the intended name for
   '(shows "~/org/shows_to_look_into.org")
   '(jobs "~/org/jobs.org")
   '(pale-fire "~/org-roam/pale_fire.org")
-  '(math "~/org/interactive_math_project.org")))
+  '(math "~/org/interactive_math_project.org")
+  '(ktrack "~/org/KeepTrack.org")))
 
 ;; for directory shortcuts, I like a way to quickly select the desired
 ;; file, via `ido-find-file-in-dir'
