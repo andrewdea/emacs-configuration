@@ -635,6 +635,7 @@ else `org-next-visible-heading'"
   (org-fontify-quote-and-verse-blocks t)
   ;; a simpler `org-goto-interface' to easily navigate to headlines
   (org-goto-interface 'outline-path-completion)
+  (org-log-into-drawer t)
   :bind (("C-c s" . org-store-link)
 	 ("C-c l" . org-insert-link)
          ("C-c t" . org-agenda-list)
