@@ -759,7 +759,7 @@ else `org-next-visible-heading'"
         org-roam-ui-update-on-save t
         org-roam-ui-open-on-start t))
 
-;;;;; org journal
+;;;;; org journal and calendar
 (use-package org-journal
   :load-path "custom/packages/org-journal/"
   :defer 6
@@ -769,6 +769,8 @@ else `org-next-visible-heading'"
     "Open the journal file at the current date.
 If there's no entry for this date, just go to the bottom of the file"
     (interactive)
+    ;; TODO: add a prefix argument: when t, allow user to
+    ;; interactively select day from calendar
     (let ((result (org-journal-read-or-display-entry (current-time))))
       (when (equal result "No journal entry for this date.")
         (org-journal-open-current-journal-file))))
@@ -878,7 +880,9 @@ This is useful when transferring entries created via beorg (usually at
           (insert-for-yank (replace-regexp-in-string
                             "\*+ "
                             ""
-                            (current-kill 0))))
+                            (current-kill 0)))
+          ;; NOTE could be cool to avoid the narrowing from the beginning
+          (widen)) ; avoid the narrowing happening after `org-journal-new-entry'
       (warn "no timestamp found")))
 
   ;; NOTE: November 18, 2026, 04:11PM (EST)
@@ -907,6 +911,11 @@ This is useful when transferring entries created via beorg (usually at
   (org-journal-file-type 'yearly)
   (org-journal-time-format "")
   (org-journal-created-property-timestamp-format "%Y-%m-%d"))
+
+;; calendar customization
+;; (setq calendar-week-start-day 1) ; Monday as first day of the week
+;; NOTE you might explore the use of `calendar-redraw' to update after making
+;; changes to the journal or similar
 
 ;;;;; saved links
 ;; TODO these functionalities could work even better by creating a
