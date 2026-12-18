@@ -40,8 +40,8 @@
 (set-face-attribute 'default nil :family "Menlo" :height 120)
 
 ;; scratch buffer in fundamental mode
-(setq initial-major-mode 'fundamental-mode)
-(setq initial-scratch-message
+(setq initial-major-mode 'fundamental-mode
+      initial-scratch-message
       "*** Welcome to Emacs! ***\n-------------------------\n\n\n")
 
 (push '(left-fringe . 2)  default-frame-alist)
