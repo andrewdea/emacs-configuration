@@ -951,8 +951,12 @@ This is useful when transferring entries created via beorg (usually at
                             "\*+ "
                             ""
                             (current-kill 0)))
-          ;; NOTE could be cool to avoid the narrowing from the beginning
-          (widen)) ; avoid the narrowing happening after `org-journal-new-entry'
+          ;; avoid the narrowing happening after `org-journal-new-entry'
+          ;; (NOTE could be cool to avoid the narrowing from the beginning)
+          (widen)
+          (recenter-top-bottom)
+          ;; TODO may also want to highlight the current subtree?
+          )
       (warn "no timestamp found")))
 
   ;; NOTE: November 18, 2026, 04:11PM (EST)
