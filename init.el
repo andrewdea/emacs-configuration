@@ -1605,6 +1605,57 @@ its arguments"
 ;; remap C-a to 'dwim-move-beginning-of-line'
 (global-set-key (kbd "\C-a") #'dwim-move-beginning-of-line)
 
+(defun dwim-comint-move-beginning-of-line (&optional arg)
+  "Move point back to beginning of input line or prompt, depending on context.
+
+If `point' is in the input, move to the beginning of the input (the end of the
+prompt).
+If `point' is already at the beginning of the prompt, move to the beginning of
+the prompt (which is also the beginning of the full line).
+If `point' is already at the beginning of the line, move back to the beginning
+of the input.
+
+ARG behavior is preserved for compatibility with `move-beginning-of-line':
+  If ARG is not nil or 1, move forward ARG - 1 lines first.  If
+  point reaches the beginning or end of the buffer, stop there.
+"
+  (interactive "^p")
+  (setq arg (or arg 1))
+
+  (when (/= arg 1)
+    (let ((line-move-visual nil))
+      (forward-line (1- arg))))
+
+  ;; NOTE that `line-beginning-position' and `pos-bol' might return the same
+  ;; position depending on context:
+  ;; if we're in the prompt, they return the same,
+  ;; if we're past the prompt, `line-beginning-position' is the beginning of the
+  ;; input, and `pos-bol' is the beginning of the full line
+  (let ((orig-point (point))
+	(line-bp (line-beginning-position))
+	(line-bol (pos-bol))
+	(next-field-change
+	 ;; this is what `comint-next-prompt' uses internally:
+	 (next-single-char-property-change (point) 'field)))
+    (cond
+     ;; move to the beginning of this input-line or prompt
+     ((> orig-point line-bp)
+      (goto-char line-bp))
+     ;; if we're at the beginning of a line, move to the beginning of the prompt
+     ;; (but first double check that we are not at an output line)
+     ((and
+       (= orig-point line-bol)
+       ;; if the next field change is on a subsequent line, we're at the output
+       ;; and we don't need to move
+       (= (line-number-at-pos orig-point) (line-number-at-pos next-field-change)))
+      (goto-char next-field-change))
+     ;; move from the beginning of the input to the beginning of the line
+     ((<= orig-point line-bp)
+      (goto-char line-bol))))
+  (point))
+
+(bind-key "\C-a" #'dwim-comint-move-beginning-of-line comint-mode-map)
+
 ;; when typing in selected region, delete it
 (delete-selection-mode t)
 
