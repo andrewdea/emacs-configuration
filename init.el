@@ -112,7 +112,39 @@
 	  #'modus-vivendi ; at night
         #'my-monokai)))) ; during the day
 
-(use-package mood-line)
+(use-package mood-line
+  :autoload mood-line-segment-vc--update
+  :config
+  (setq mood-line-glyph-alist mood-line-glyphs-fira-code)
+
+  ;; I mostly like `mood-line-format-default'. I'd maybe add
+  ;; `mood-line-segment-project' to the beginning? but besides that I don't have
+  ;; much use for everything else in `mood-line-format-default-extended'
+  ;; (setq mood-line-format mood-line-format-default-extended)
+
+  ;; TODO need to implement a more elegant and generalizable way to add and
+  ;; remove segments from anywhere in the mode-line
+  (defun mood-line-toggle-segment (segment)
+    "Add or remove SEGMENT from the mood-line.
+Current behavior is to add it at the beginning of the right list of segments.
+Eventually would like to generalize it further"
+    (setf (cadr mood-line-format)
+	  (if-let* ((place (cadr mood-line-format))
+		    (index
+		     (cl-position segment
+				  place :test 'equal)))
+	      ;; NOTE the assumption here is that the segment to toggle is followed by
+	      ;; a separator or padding which we also need to get rid of
+	      ;; so we take everything up to index and then append it to everything
+	      ;; following the separator's index
+	      (append (take index place)
+		      (nthcdr (+ index 2) place))
+	    (append (list segment " ") place))))
+
+  (defun mood-line-toggle-word-count ()
+    "Display `word-count-in-buffer-or-region' in the mode line"
+    (interactive)
+    (mood-line-toggle-segment '(word-count-in-buffer-or-region))))
 
 (defun startup-look ()
   "Set (or restore) the initial appearance."
@@ -1791,6 +1823,15 @@ Print a message to alert of the capitalization"
   (interactive)
   (message "Buffer has %s words"
            (count-words (point-min) (point-max))))
+;; count words
+(defun word-count-in-buffer-or-region ()
+  "Return a string showing the amount of words.
+If region is active, show words-in-region/words-in-buffer.
+Else, just words-in-buffer."
+  (let ((total (count-words (point-min) (point-max))))
+    (if (region-active-p)
+	(format "%d/%d" (count-words (region-beginning) (region-end)) total)
+      (format "%d" total))))
 
 ;;;;; undo
 ;; make sure you use the better keyboard command
