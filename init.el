@@ -3527,6 +3527,22 @@ SETUP-FUNCS is a list of functions to run when setting up the shell."
   :hook
   (lisp-mode . quicklisp-setup))
 
+;;;;; OCaml
+;; (require 'ocp-indent)
+(use-package ocp-indent
+  ;; NOTE not sure if I need to demand it or I can just it after ocaml?
+  :demand t
+  :load-path "~/.opam/default/share/emacs/site-lisp")
+
+(use-package tuareg
+  :mode (("\\.ocamlinit\\'" . tuareg-mode)))
+
+(use-package ocaml-eglot
+  :after tuareg
+  :hook
+  (tuareg-mode . ocaml-eglot)
+  (ocaml-eglot . eglot-ensure))
+
 ;;;;; templates
 (auto-insert-mode t)
 (setq auto-insert-directory "~/.emacs.d/templates")
