@@ -3389,8 +3389,13 @@ SETUP-FUNCS is a list of functions to run when setting up the shell."
 (use-package lisp-mode
   :load-path lisp-directory
   :config
-  (load (expand-file-name "~/.quicklisp/slime-helper.el"))
-  (setq inferior-lisp-program "sbcl"))
+  (defun quicklisp-setup ()
+    (load (expand-file-name "~/.quicklisp/slime-helper.el"))
+    (setq inferior-lisp-program "sbcl")
+    (remove-hook 'lisp-mode-hook #'quicklisp-setup))
+
+  :hook
+  (lisp-mode . quicklisp-setup))
 
 ;;;;; templates
 (auto-insert-mode t)
