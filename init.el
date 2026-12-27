@@ -832,8 +832,8 @@ Used by `my/org-limit-log-lines' to delete older log lines."
 ;;;;; org journal and calendar
 (use-package org-journal
   :load-path "custom/packages/org-journal/"
-  :defer 6
-  ;; TODO ideally `calendar' would automatically trigger loading this package
+  :autoload org-journal-read-or-display-entry
+  :after (calendar)
   :init
   (defun journal ()
     "Open the journal file at the current date.
@@ -985,6 +985,13 @@ This is useful when transferring entries created via beorg (usually at
   (org-journal-file-type 'yearly)
   (org-journal-time-format "")
   (org-journal-created-property-timestamp-format "%Y-%m-%d"))
+
+;; load `org-journal' when opening the calendar
+;; this ensures that days are properly colored and marked
+(use-package calendar
+  :load-path lisp-directory
+  :config
+  (load "org-journal"))
 
 ;; calendar customization
 ;; (setq calendar-week-start-day 1) ; Monday as first day of the week
